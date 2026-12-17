@@ -6,4 +6,7 @@ Module = cartoons
 Description = Access to various cartoon sites.
 
 [Python]
-Version = 2+
+Version = 3
+
+[Errbot]
+min = 6.1.0
