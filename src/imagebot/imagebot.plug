@@ -6,4 +6,7 @@ Module = imagebot
 Description = Show me something !
 
 [Python]
-Version = 2+
+Version = 3
+
+[Errbot]
+min = 6.1.0
