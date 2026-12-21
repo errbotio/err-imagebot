@@ -2,11 +2,17 @@ from random import choice
 
 import feedparser
 import requests
-from bs4 import BeautifulSoup
 from errbot import BotPlugin, botcmd
 
 GOOGLE_IMAGE_URL = "https://www.googleapis.com/customsearch/v1"
+STOCKPHOTO_RSS_URL = "https://awkwardstockphotos.com/rss"
 REQUEST_TIMEOUT = 10
+
+ANIMAL_APIS = (
+    ("Random Dog", "https://dog.ceo/api/breeds/image/random", lambda data: data.get("message")),
+    ("Random Cat", "https://api.thecatapi.com/v1/images/search", lambda data: data[0].get("url") if data else None),
+    ("Random Fox", "https://randomfox.ca/floof/", lambda data: data.get("image")),
+)
 
 FACEPALM_URLS = (
     "https://i.imgur.com/FSjAzgr.gif",
@@ -77,8 +83,8 @@ class ImageBot(BotPlugin):
 
     @botcmd(template="showme")
     def stockphoto(self, mess, args):
-        """Display dubious pictures from http://awkwardstockphotos.com/"""
-        urls = extract_rss_urls("http://awkwardstockphotos.com/rss")
+        """Display dubious pictures from https://awkwardstockphotos.com/"""
+        urls = extract_rss_urls(STOCKPHOTO_RSS_URL)
         if not urls:
             return "Could not find any stock photos right now."
         return {"content": "Random StockPhoto", "url": choice(urls)}
@@ -95,20 +101,16 @@ class ImageBot(BotPlugin):
 
     @botcmd(template="showme")
     def animals(self, mess, args):
-        """Fun gifs from http://animalsbeingdicks.com/"""
+        """Display a random animal picture (dog, cat, or fox)."""
+        label, api_url, extractor = choice(ANIMAL_APIS)
         try:
-            response = requests.get("http://animalsbeingdicks.com/random", timeout=REQUEST_TIMEOUT)
+            response = requests.get(api_url, timeout=REQUEST_TIMEOUT)
             response.raise_for_status()
-        except requests.RequestException as exc:
+            image_url = extractor(response.json())
+        except (requests.RequestException, ValueError, KeyError, IndexError, TypeError) as exc:
             return f"Failed to fetch animal image: {exc}"
 
-        soup = BeautifulSoup(response.content, "lxml")
-        entries = soup.select(".entry")
-        if not entries:
+        if not image_url:
             return "Could not find an animal image right now."
 
-        ps = entries[0].find_all("p")
-        if len(ps) < 2 or not ps[0].img or not ps[0].img.get("src"):
-            return "Could not parse an animal image right now."
-
-        return {"content": ps[1].get_text(strip=True), "url": ps[0].img["src"]}
+        return {"content": label, "url": image_url}

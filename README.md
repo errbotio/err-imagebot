@@ -48,7 +48,6 @@ Note: `!showme` requires configuring a Google Custom Search `PROJECT_KEY` and `C
 #### Cartoons
 
 ```text
-!dilbert
 !xkcd
 ```
 

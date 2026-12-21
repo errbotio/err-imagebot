@@ -9,9 +9,7 @@ description = "Errbot plugins to search and fetch images, cartoons, and posters.
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "beautifulsoup4>=4.15.0",
     "feedparser>=6.0.14",
-    "lxml>=6.2.1",
     "requests>=2.32.5",
 ]
 
