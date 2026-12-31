@@ -6,5 +6,7 @@ Module = posters
 Description = various posters..
 
 [Python]
-Version = 2+
+Version = 3
 
+[Errbot]
+min = 6.1.0

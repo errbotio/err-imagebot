@@ -1,4 +1,2 @@
-feedparser
-lxml
-requests
-beautifulsoup4
+feedparser>=6.0.14
+requests>=2.32.5
