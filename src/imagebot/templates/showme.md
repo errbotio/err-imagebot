@@ -1,5 +1,1 @@
-
-![{{content}}]({{url}})
-
-
 [{{content}}]({{url}})

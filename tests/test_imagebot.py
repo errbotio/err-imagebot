@@ -302,3 +302,13 @@ class TestPostersCommands:
             response = testbot.pop_message()
 
         assert "Could not find any posters right now." in response
+
+
+def test_showme_template_does_not_duplicate_url(testbot):
+    fake_feed = SimpleNamespace(entries=[SimpleNamespace(link="https://xkcd.com/353/")])
+    with patch("feedparser.parse", return_value=fake_feed):
+        testbot.push_message("!xkcd")
+        response = testbot.pop_message()
+
+    assert "Random XKCD" in response
+    assert response.count("https://xkcd.com/353/") == 1
